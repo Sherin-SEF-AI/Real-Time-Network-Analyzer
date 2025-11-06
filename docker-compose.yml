@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  netflow:
+    build: .
+    image: netflow:latest
+    container_name: netflow
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      # Mount for export data
+      - ./data:/data
+      # Mount for config
+      - ./config:/config:ro
+    environment:
+      - RUST_LOG=info
+    # Override command to run in export mode
+    # command: ["-i", "eth0", "-e", "/data/traffic.json"]
+    # Or run interactively (requires TTY)
+    stdin_open: true
+    tty: true
+    privileged: false  # Use capabilities instead of full privileged mode
+
+  # Optional: Automated export service
+  netflow-exporter:
+    build: .
+    image: netflow:latest
+    container_name: netflow-exporter
+    network_mode: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    volumes:
+      - ./data:/data
+    environment:
+      - RUST_LOG=warn
+    # Export every 5 minutes
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          /usr/local/bin/netflow -e /data/export_$$(date +%Y%m%d_%H%M%S).json
+          sleep 300
+        done
+    restart: unless-stopped
+
+  # Optional: Analysis container
+  netflow-analyzer:
+    image: python:3.11-slim
+    container_name: netflow-analyzer
+    volumes:
+      - ./data:/data:ro
+      - ./scripts:/scripts:ro
+    working_dir: /scripts
+    command: ["python", "analyze.py", "/data"]
+    depends_on:
+      - netflow-exporter

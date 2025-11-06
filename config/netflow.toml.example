@@ -1,0 +1,112 @@
+# NetFlow Configuration Example
+# Copy this file to netflow.toml and customize as needed
+
+[capture]
+# Default network interface to monitor
+# Leave empty to auto-detect
+interface = ""
+
+# Enable promiscuous mode
+promiscuous = false
+
+# BPF filter expression
+# Examples:
+#   "tcp port 443"           - Only HTTPS traffic
+#   "not port 22"            - Exclude SSH
+#   "host 192.168.1.1"       - Only traffic to/from specific host
+filter = ""
+
+# Packet buffer size
+buffer_size = 65535
+
+# Capture timeout in milliseconds
+timeout_ms = 1000
+
+[display]
+# Refresh interval in milliseconds
+refresh_interval = 1000
+
+# Default tab on startup
+# Options: "overview", "processes", "connections"
+default_tab = "overview"
+
+# Default sort order for processes
+# Options: "bandwidth", "name", "connections"
+default_sort = "bandwidth"
+
+# Maximum number of processes to display
+max_processes = 50
+
+# Maximum number of connections to display
+max_connections = 100
+
+[processing]
+# Maximum age for stale connections in seconds
+stale_connection_timeout = 300
+
+# Process scan interval in seconds
+process_scan_interval = 5
+
+# Bandwidth calculation window in seconds
+bandwidth_window = 5
+
+# Maximum history points to keep
+max_history_points = 60
+
+[filters]
+# Exclude local traffic by default
+exclude_local = false
+
+# Exclude loopback traffic
+exclude_loopback = true
+
+# Minimum bandwidth threshold in bytes/sec
+# Connections below this won't be displayed
+min_bandwidth = 0
+
+# Port exclusions (comma-separated)
+exclude_ports = []
+
+# Process name exclusions (comma-separated)
+exclude_processes = []
+
+[export]
+# Default export format
+# Options: "json", "csv"
+format = "json"
+
+# Export directory
+output_dir = "/tmp"
+
+# Include timestamp in filename
+timestamp_filename = true
+
+# Export interval in seconds (0 = disabled)
+auto_export_interval = 0
+
+[logging]
+# Log level
+# Options: "error", "warn", "info", "debug", "trace"
+level = "info"
+
+# Log file path (empty = stdout only)
+file = ""
+
+# Include timestamps
+timestamps = true
+
+[advanced]
+# Enable GeoIP lookups (requires maxminddb feature)
+enable_geoip = false
+
+# GeoIP database path
+geoip_database = "/usr/share/GeoIP/GeoLite2-City.mmdb"
+
+# DNS reverse lookup for remote IPs
+enable_dns_lookup = false
+
+# Maximum concurrent DNS lookups
+max_dns_lookups = 10
+
+# DNS cache timeout in seconds
+dns_cache_timeout = 3600
